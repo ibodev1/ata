@@ -1,12 +1,12 @@
 {
   "name": "ata",
-  "version": "0.3.0-dev.2",
+  "version": "0.3.0-dev.3",
   "private": true,
   "license": "MIT",
   "type": "module",
-  "module": "src/index.ts",
+  "module": "kaynak-kodu/index.ts",
   "scripts": {
-    "dev": "bun run src/cli/cli.ts",
+    "dev": "bun run kaynak-kodu/cli/cli.ts",
     "test": "bun test",
     "typecheck": "bun check --no-script",
     "lint": "bun lint --no-script --max-warnings=0",
@@ -14,13 +14,13 @@
     "format": "bun fmt --no-script",
     "format:check": "bun fmt --no-script --check",
     "check": "bun run typecheck && bun run lint && bun run format:check && bun test",
-    "build": "bun run scripts/derle.ts",
-    "test:binary": "bun run scripts/binary-smoke.ts",
-    "check:release": "bun run check && bun run release:prepare && bun run scripts/binary-smoke.ts --release && bun run test:installer",
-    "release:runtime": "bun run scripts/runtime-hazırla.ts",
-    "release:prepare": "bun run scripts/yayın-hazırla.ts",
-    "release:verify": "bun run scripts/yayın-hazırla.ts --verify",
-    "test:installer": "bun run scripts/installer-smoke.ts"
+    "build": "bun run betikler/derle.ts",
+    "test:binary": "bun run betikler/ikili-denetim.ts",
+    "check:release": "bun run check && bun run release:prepare && bun run betikler/ikili-denetim.ts --release && bun run test:installer",
+    "release:runtime": "bun run betikler/çalışma-zamanı-hazırla.ts",
+    "release:prepare": "bun run betikler/yayın-hazırla.ts",
+    "release:verify": "bun run betikler/yayın-hazırla.ts --verify",
+    "test:installer": "bun run betikler/kurulum-denetim.ts"
   },
   "dependencies": {
     "chevrotain": "^13.6.0"

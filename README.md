@@ -72,9 +72,9 @@ işlev topla(a: sayı, b: sayı): sayı {
 matematik::topla(10, 20) yazdır
 ```
 
-`ata çalıştır ana.ata` çıktısı `30` olur. Depodan denemek için `bun run src/cli/cli.ts çalıştır ana.ata` kullanabilirsiniz. Kullanım yoluna `.ata` eklenmez; yol, kullanan dosyaya göre çözülür.
+`ata çalıştır ana.ata` çıktısı `30` olur. Depodan denemek için `bun run kaynak-kodu/cli/cli.ts çalıştır ana.ata` kullanabilirsiniz. Kullanım yoluna `.ata` eklenmez; yol, kullanan dosyaya göre çözülür.
 
-Seçici kullanım `"matematik" içinden topla kullan`, takma ad ise `"matematik" mat olarak kullan` biçimindedir. Ayrıntılar [dil referansında](docs/dil-referansı.md#modüller); yapı tipi de kullanan çalıştırılabilir örnek [örnekler/modüller](örnekler/modüller/ana.ata) altında bulunur.
+Seçici kullanım `"matematik" içinden topla kullan`, takma ad ise `"matematik" mat olarak kullan` biçimindedir. Ayrıntılar [dil referansında](belgeler/dil-referansı.md#modüller); yapı tipi de kullanan çalıştırılabilir örnek [örnekler/modüller](örnekler/modüller/ana.ata) altında bulunur.
 
 ## Komutlar
 
@@ -101,14 +101,14 @@ bun run check
 bun run build
 ```
 
-`check` tip, lint, biçim ve test kontrollerini çalıştırır. `check:release` dört hedefin derlemesini, asset bütünlüğünü ve mevcut platform binary/yerel installer smoke testlerini ekler. Önce `bun run release:runtime` ile resmi Bun runtime önbelleğini hazırlayın; `bun run release:prepare` ağ kullanmadan dokuz asset üretir. `dist/` generated dosyalardır ve Git tarafından izlenmez.
+`check` tip, lint, biçim ve test kontrollerini çalıştırır. `check:release` dört hedefin derlemesini, asset bütünlüğünü ve mevcut platform binary/yerel installer smoke testlerini ekler. Önce `bun run release:runtime` ile resmi Bun runtime önbelleğini hazırlayın; `bun run release:prepare` ağ kullanmadan dokuz asset üretir. `dağıtım/` generated dosyalardır ve Git tarafından izlenmez.
 
 ## Dokümantasyon
 
-- [Dil referansı](docs/dil-referansı.md)
-- [Tanılar](docs/tanılar.md)
-- [0.1.0 yayın notu](docs/sürümler/0.1.0.md)
-- [0.2.0 yayın notu](docs/sürümler/0.2.0.md)
+- [Dil referansı](belgeler/dil-referansı.md)
+- [Tanılar](belgeler/tanılar.md)
+- [0.1.0 yayın notu](belgeler/sürümler/0.1.0.md)
+- [0.2.0 yayın notu](belgeler/sürümler/0.2.0.md)
 
 ## Lisans
 

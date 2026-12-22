@@ -22,5 +22,5 @@
     "noUnusedParameters": true,
     "noPropertyAccessFromIndexSignature": false
   },
-  "include": ["src/**/*.ts", "test/**/*.ts", "scripts/**/*.ts"]
+  "include": ["kaynak-kodu/**/*.ts", "testler/**/*.ts", "betikler/**/*.ts"]
 }
