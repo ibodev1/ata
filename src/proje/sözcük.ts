@@ -8,13 +8,7 @@ import type { Tanı } from "../tanılama/tanı.ts";
 // manifest/lock anahtar sözcükleri (git, etiket, dal, commit, ad, sürüm, ...)
 // Ata Dil'in kendi tanımlayıcı/ayrılmış sözcük alanına eklenmez.
 export type ProjeTokenTürü =
-  | "sözcük"
-  | "yazı"
-  | "sayı"
-  | "sol_süslü"
-  | "sağ_süslü"
-  | "satır_sonu"
-  | "dosya_sonu";
+  "sözcük" | "yazı" | "sayı" | "sol_süslü" | "sağ_süslü" | "satır_sonu" | "dosya_sonu";
 
 export interface ProjeTokeni {
   readonly tür: ProjeTokenTürü;

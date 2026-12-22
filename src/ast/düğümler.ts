@@ -131,19 +131,7 @@ export type Tipİfadesi =
   | (Düğüm & { readonly tür: "isteğe-bağlı-tip"; readonly temel: Tipİfadesi });
 
 export type İkiliİşleç =
-  | "*"
-  | "/"
-  | "%"
-  | "+"
-  | "-"
-  | "<"
-  | "<="
-  | ">"
-  | ">="
-  | "=="
-  | "!="
-  | "ve"
-  | "veya";
+  "*" | "/" | "%" | "+" | "-" | "<" | "<=" | ">" | ">=" | "==" | "!=" | "ve" | "veya";
 export type Atamaİşleci = "=" | "+=" | "-=" | "*=" | "/=" | "%=";
 
 export type YazıParçası =

@@ -24,7 +24,7 @@ test("kullan keyword'leri ayrılmıştır; identifier önekleri ve içindeki kor
 
 test("kullan yolu decoded statik yazıdır; path semantiği henüz doğrulanmaz", () => {
   for (const [literal, yol] of [
-    ['"yardımcı/\\{özel\\}\\\"ad\\\\son\\n"', 'yardımcı/{özel}"ad\\son\n'],
+    ['"yardımcı/\\{özel\\}\\"ad\\\\son\\n"', 'yardımcı/{özel}"ad\\son\n'],
     ['"../matematik"', "../matematik"],
     ['"matematik.ata"', "matematik.ata"],
     ['"C:/proje/modül"', "C:/proje/modül"],

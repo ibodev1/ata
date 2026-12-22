@@ -93,7 +93,7 @@ Windows x64, Linux x64, macOS Intel x64 ve macOS Apple Silicon arm64. Windows AR
 
 ## Geliştirme
 
-Bun **1.4.2** kullanılır; standalone binary kullanıcıda Bun gerektirmez.
+Bun **1.5.0** kullanılır; standalone binary kullanıcıda Bun gerektirmez.
 
 ```sh
 bun ci

@@ -124,7 +124,7 @@ test("CI/release YAML kalite ve en düşük izin sözleşmesini korur", async ()
             /^(actions\/(?:checkout|upload-artifact|download-artifact)|oven-sh\/setup-bun)@[a-f0-9]{40}$/,
           );
         if (step.uses?.startsWith("oven-sh/setup-bun@"))
-          expect(step.with?.["bun-version"]).toBe("1.4.2");
+          expect(step.with?.["bun-version"]).toBe("1.5.0");
       }
     }
   }

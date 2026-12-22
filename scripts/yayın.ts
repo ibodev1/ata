@@ -24,7 +24,7 @@ export function sağlamaÜret(dosyalar: Readonly<Record<string, Uint8Array>>): s
 export function sağlamaDoğrula(metin: string, asset: string, veri: Uint8Array): void {
   const kayıtlar = new Map<string, string>();
   for (const satır of metin.replaceAll("\r\n", "\n").replace(/\n$/, "").split("\n")) {
-    const kayıt = /^([a-fA-F0-9]{64})  ([A-Za-z0-9][A-Za-z0-9._-]*)$/.exec(satır);
+    const kayıt = /^([a-fA-F0-9]{64}) {2}([A-Za-z0-9][A-Za-z0-9._-]*)$/.exec(satır);
     if (!kayıt || kayıtlar.has(kayıt[2]!))
       throw new Error("Geçersiz veya yinelenen SHA256SUMS kaydı.");
     kayıtlar.set(kayıt[2]!, kayıt[1]!.toLowerCase());
