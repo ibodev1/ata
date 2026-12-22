@@ -118,7 +118,7 @@ test(
       await chmod(asset, 0o755);
       const satırlar = await Promise.all(
         ["ata-linux-x64", "kur.sh", "kaldir.sh"].map(async (ad) => {
-          if (ad !== "ata-linux-x64") await copyFile(join(kök, "scripts", ad), join(geçici, ad));
+          if (ad !== "ata-linux-x64") await copyFile(join(kök, "betikler", ad), join(geçici, ad));
           return `${new Bun.CryptoHasher("sha256").update(await Bun.file(join(geçici, ad)).arrayBuffer()).digest("hex")}  ${ad}\n`;
         }),
       );

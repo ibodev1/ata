@@ -1,6 +1,6 @@
 param(
     [Parameter(Mandatory = $true)][string]$Surum,
-    [string]$ArtifactDizini = (Join-Path $PSScriptRoot '../dağıtım/release')
+    [string]$ArtifactDizini = (Join-Path $PSScriptRoot '../dağıtım/yayın')
 )
 # PowerShell 7 native artifact doğrulaması; Bun, build ve ağ çağrısı yok.
 $ErrorActionPreference = 'Stop'

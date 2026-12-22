@@ -26,7 +26,7 @@ function windowsKomutu(pwsh: string, script: string, dizin: string, yerel?: stri
 async function smoke(pwsh = "") {
   const windows = process.platform === "win32";
   const asset = assetSeç(process.platform, process.arch);
-  const release = resolve(projeKökü, "dağıtım/release");
+  const release = resolve(projeKökü, "dağıtım/yayın");
   const geçici = await mkdtemp(join(tmpdir(), "ata-installer-"));
   const yol = join(geçici, "Ata kurulumu şğ");
   const ata = join(yol, windows ? "ata.exe" : "ata");

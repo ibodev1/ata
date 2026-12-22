@@ -1,8 +1,7 @@
 import { chmod, lstat, mkdir, readdir, unlink } from "node:fs/promises";
 import { resolve } from "node:path";
 import { version } from "../package.json";
-import { derle, hedefler, projeKökü } from "./derle.ts";
-import { runtimeBul } from "./çalışma-zamanı-hazırla.ts";
+import { hedefler, projeKökü } from "./derle.ts";
 import {
   kurulumDosyaları,
   yayınDeposu,
@@ -11,15 +10,16 @@ import {
   sağlamaÜret,
 } from "./yayın.ts";
 
-export const yayınDizini = resolve(projeKökü, "dağıtım/release");
+export const yayınDizini = resolve(projeKökü, "dağıtım/yayın");
 
-export async function yayınDoğrula() {
+export async function yayınDoğrula(beklenenler: readonly string[] = yayınDosyaları) {
+  const beklenenSıralı = [...beklenenler].toSorted();
   const adlar = (await readdir(yayınDizini)).toSorted();
-  if (JSON.stringify(adlar) !== JSON.stringify(yayınDosyaları))
-    throw new Error("Release dosya listesi beklenen dokuz dosyayla eşleşmiyor.");
+  if (JSON.stringify(adlar) !== JSON.stringify(beklenenSıralı))
+    throw new Error("Release dosya listesi beklenen listeyle eşleşmiyor.");
   const sağlama = await Bun.file(resolve(yayınDizini, "SHA256SUMS.txt")).text();
   await Promise.all(
-    yayınDosyaları.map(async (ad) => {
+    beklenenSıralı.map(async (ad) => {
       const yol = resolve(yayınDizini, ad);
       const bilgi = await lstat(yol);
       if (!bilgi.isFile() || bilgi.isSymbolicLink() || bilgi.size === 0)
@@ -30,9 +30,7 @@ export async function yayınDoğrula() {
   );
 }
 
-async function hazırla() {
-  // Bütün runtime'lar hazır değilse çıktılara dokunma; hazırlıkta indirme yapılmaz.
-  const runtime = await Promise.all(hedefler.map(runtimeBul));
+async function dizinGüvenliHazırla() {
   await Promise.all(
     [resolve(projeKökü, "dağıtım"), yayınDizini].map(async (dizin) => {
       // mkdir yalnızca bu kontrollü iki dizinde kullanılır; bağlantı ebeveyn reddedilir.
@@ -45,19 +43,48 @@ async function hazırla() {
     }),
   );
   await mkdir(yayınDizini, { recursive: true });
-  const eski = await readdir(yayınDizini);
+}
+
+/**
+ * dağıtım/yayın altındaki mevcut release binary'lerinden (AOT çapraz derleme yapılamadığından
+ * bunlar bu komutla ÜRETİLMEZ; her platformda ayrı ayrı `bun run release:build` ile veya CI'da
+ * farklı native runner'lardan artifact olarak buraya indirilmiş olmalıdır) installer dosyalarını
+ * ve SHA256SUMS.txt'yi üretir, ardından bütünlüğü doğrular.
+ *
+ * `tam = false` (yerel geliştirme): yalnızca o anda klasörde bulunan asset'leri paketler ve
+ * doğrular — tek platformluk kısmi bir paket üretmek geçerlidir.
+ * `tam = true` (CI birleştirme işi, dört runner'ın artifact'leri indirildikten sonra): dört
+ * binary'nin de eksiksiz bulunmasını zorunlu kılar.
+ */
+export async function paketle(tam: boolean) {
+  await dizinGüvenliHazırla();
+  const mevcut = await readdir(yayınDizini);
   await Promise.all(
-    eski.map(async (ad) => {
+    mevcut.map(async (ad) => {
       const yol = resolve(yayınDizini, ad);
       const bilgi = await lstat(yol);
       if (!yayınDosyaları.includes(ad) || !bilgi.isFile() || bilgi.isSymbolicLink())
-        throw new Error(`Beklenmeyen release çıktısı; silinmedi: ${ad}`);
+        throw new Error(`Beklenmeyen release çıktısı: ${ad}`);
     }),
   );
-  await Promise.all(eski.map((ad) => unlink(resolve(yayınDizini, ad))));
-  await hedefler.reduce(
-    (önce, hedef, sıra) => önce.then(() => derle(["--target", hedef.ad], true, runtime[sıra]!)),
-    Promise.resolve(),
+  const varOlanAssetler = hedefler
+    .map((hedef) => hedef.asset)
+    .filter((asset) => mevcut.includes(asset));
+  if (varOlanAssetler.length === 0)
+    throw new Error(
+      `${yayınDizini} içinde hiç release binary'si yok; önce 'bun run release:build' çalıştırın ` +
+        "(veya CI'da platform artifact'lerini indirin).",
+    );
+  if (tam && varOlanAssetler.length !== hedefler.length) {
+    const eksik = hedefler.map((h) => h.asset).filter((asset) => !varOlanAssetler.includes(asset));
+    throw new Error(`Tam paketleme dört binary gerektirir; eksik: ${eksik.join(", ")}.`);
+  }
+  // Installer dosyaları ve checksum, güncel sürüm bilgisiyle her seferinde yeniden üretilir;
+  // binary'lere (başka runner'lardan gelmiş olabilir) burada dokunulmaz.
+  await Promise.all(
+    [...kurulumDosyaları, "SHA256SUMS.txt"].map(async (ad) => {
+      if (await Bun.file(resolve(yayınDizini, ad)).exists()) await unlink(resolve(yayınDizini, ad));
+    }),
   );
   await Promise.all(
     kurulumDosyaları.map(async (ad) => {
@@ -72,21 +99,29 @@ async function hazırla() {
     }),
   );
   const veriler = await Promise.all(
-    [...hedefler.map((hedef) => hedef.asset), ...kurulumDosyaları].map(
+    [...varOlanAssetler, ...kurulumDosyaları].map(
       async (ad) =>
         [ad, new Uint8Array(await Bun.file(resolve(yayınDizini, ad)).arrayBuffer())] as const,
     ),
   );
   await Bun.write(resolve(yayınDizini, "SHA256SUMS.txt"), sağlamaÜret(Object.fromEntries(veriler)));
-  await yayınDoğrula();
-  console.log(`Release hazırlığı başarılı: ${yayınDizini} (9 dosya; ağ/yayınlama yok).`);
+  const beklenenler = tam
+    ? yayınDosyaları
+    : [...varOlanAssetler, ...kurulumDosyaları, "SHA256SUMS.txt"].toSorted();
+  await yayınDoğrula(beklenenler);
+  console.log(
+    `Release paketleme başarılı: ${yayınDizini} (${beklenenler.length} dosya` +
+      `${tam ? "" : `; yalnızca ${varOlanAssetler.join(", ")}`}; ağ/yayınlama yok).`,
+  );
 }
 
 if (import.meta.main) {
   try {
-    if (Bun.argv[2] === "--verify") await yayınDoğrula();
-    else if (Bun.argv.length === 2) await hazırla();
-    else throw new Error("Kullanım: yayın-hazırla.ts [--verify]");
+    const arg = Bun.argv[2];
+    if (arg === "--verify") await yayınDoğrula();
+    else if (arg === "--tam") await paketle(true);
+    else if (arg === undefined) await paketle(false);
+    else throw new Error("Kullanım: yayın-hazırla.ts [--tam | --verify]");
   } catch (hata) {
     console.error(hata instanceof Error ? hata.message : "Release hazırlığı başarısız.");
     process.exitCode = 1;

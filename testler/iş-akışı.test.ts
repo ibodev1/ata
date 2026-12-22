@@ -11,13 +11,14 @@ interface Workflow {
       needs?: string | string[];
       "timeout-minutes"?: number;
       "continue-on-error"?: boolean;
+      outputs?: Record<string, string>;
       strategy?: {
         "fail-fast": boolean;
         matrix: { include: { runner: string; asset: string }[] };
       };
       if?: string;
       permissions?: { contents: string };
-      steps: { uses?: string; run?: string; with?: Record<string, unknown> }[];
+      steps: { uses?: string; run?: string; shell?: string; with?: Record<string, unknown> }[];
     }
   >;
 }
@@ -59,8 +60,6 @@ test("CI/release YAML kalite ve en düşük izin sözleşmesini korur", async ()
   expect(ci.on).toEqual(["push", "pull_request"]);
   expect(ci.jobs.check!["runs-on"]).toBe("ubuntu-24.04");
   expect(ci.jobs["windows-installer"]!["runs-on"]).toBe("windows-latest");
-  expect(release.jobs.build!["runs-on"]).toBe("ubuntu-24.04");
-  expect(release.jobs.publish!["runs-on"]).toBe("ubuntu-24.04");
   expect(ci.permissions.contents).toBe("read");
   expect(release.on).toEqual({ workflow_dispatch: null, push: { tags: ["v*"] } });
   expect(release.permissions.contents).toBe("read");
@@ -68,6 +67,63 @@ test("CI/release YAML kalite ve en düşük izin sözleşmesini korur", async ()
   expect(release.jobs.publish!.if).toBe(
     "github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')",
   );
+
+  // AOT çapraz derleme yapamadığından, dört hedef dört ayrı native runner'da derlenir.
+  const derlemeIşleri = [
+    ["derle-windows-x64", "windows-latest"],
+    ["derle-linux-x64", "ubuntu-24.04"],
+    ["derle-darwin-x64", "macos-15-intel"],
+    ["derle-darwin-arm64", "macos-15"],
+  ] as const;
+  for (const [ad, runner] of derlemeIşleri) {
+    const job = release.jobs[ad]!;
+    expect(job).toBeDefined();
+    expect(job["runs-on"]).toBe(runner);
+    expect(job.needs).toBe("check");
+    const adımlar = job.steps.map((step) => step.run).filter(Boolean);
+    expect(adımlar).toContain("bun ci");
+    expect(adımlar).toContain("bun run release:build");
+    expect(adımlar).toContain("bun run betikler/ikili-denetim.ts --release");
+    const yükleme = job.steps.find((step) => step.uses?.startsWith("actions/upload-artifact@"))!;
+    expect(yükleme.with).toEqual({
+      name: `ata-${ad.replace("derle-", "")}-aot`,
+      path: "dağıtım/yayın/*",
+      "if-no-files-found": "error",
+    });
+  }
+
+  const build = release.jobs.build!;
+  expect(build["runs-on"]).toBe("ubuntu-24.04");
+  expect(build.needs).toEqual([
+    "check",
+    "derle-windows-x64",
+    "derle-linux-x64",
+    "derle-darwin-x64",
+    "derle-darwin-arm64",
+  ]);
+  const buildAdımları = build.steps.map((step) => step.run).filter(Boolean);
+  expect(buildAdımları).toContain("bun ci");
+  expect(buildAdımları).toContain("bun run release:paketle");
+  expect(buildAdımları).toContain("bun run test:installer");
+  const indirmeler = build.steps.filter((step) =>
+    step.uses?.startsWith("actions/download-artifact@"),
+  );
+  expect(indirmeler).toHaveLength(4);
+  expect(indirmeler.map((step) => step.with?.name)).toEqual([
+    "ata-windows-x64-aot",
+    "ata-linux-x64-aot",
+    "ata-darwin-x64-aot",
+    "ata-darwin-arm64-aot",
+  ]);
+  for (const indirme of indirmeler) expect(indirme.with?.path).toBe("dağıtım/yayın");
+  const buildYükleme = build.steps.at(-1)!;
+  expect(buildYükleme.uses).toMatch(/^actions\/upload-artifact@/);
+  expect(buildYükleme.with).toEqual({
+    name: "ata-${{ needs.check.outputs.version }}-release-candidate",
+    path: "dağıtım/yayın/*",
+    "if-no-files-found": "error",
+  });
+
   const unix = release.jobs["verify-unix"]!;
   expect(unix).toBeDefined();
   expect(unix.strategy).toEqual({
@@ -90,12 +146,17 @@ test("CI/release YAML kalite ve en düşük izin sözleşmesini korur", async ()
     ["verify-windows-x64", "windows-latest", "pwsh", "yayın-platform-denetim.ps1"],
   ] as const;
   expect(Object.keys(release.jobs)).toEqual([
+    "check",
+    "derle-windows-x64",
+    "derle-linux-x64",
+    "derle-darwin-x64",
+    "derle-darwin-arm64",
     "build",
     "verify-unix",
     "verify-windows-x64",
     "publish",
   ]);
-  expect(release.jobs.publish!.needs).toEqual(["build", ...platformlar.map(([ad]) => ad)]);
+  expect(release.jobs.publish!.needs).toEqual(["build", "verify-unix", "verify-windows-x64"]);
   for (const [ad, runner, shell, komut] of platformlar) {
     const job = release.jobs[ad]!;
     expect(job).toBeDefined();
@@ -108,7 +169,7 @@ test("CI/release YAML kalite ve en düşük izin sözleşmesini korur", async ()
     const indirme = job.steps.find((step) => step.uses?.startsWith("actions/download-artifact@"))!;
     expect(indirme.with).toEqual({
       name: "ata-${{ needs.build.outputs.version }}-release-candidate",
-      path: "dağıtım/release",
+      path: "dağıtım/yayın",
     });
     expect(job.steps.some((step) => step.uses?.startsWith("oven-sh/setup-bun@"))).toBe(false);
     const smoke = job.steps.at(-1)! as { run: string; shell: string };
@@ -128,8 +189,7 @@ test("CI/release YAML kalite ve en düşük izin sözleşmesini korur", async ()
       }
     }
   }
-  const kalite = release.jobs.build!.steps.map((step) => step.run);
-  expect(kalite).toContain("bun ci");
-  expect(kalite).toContain("bun run check");
-  expect(kalite).toContain("bun run test:installer");
+  const kaliteAdımları = release.jobs.check!.steps.map((step) => step.run).filter(Boolean);
+  expect(kaliteAdımları).toContain("bun ci");
+  expect(kaliteAdımları).toContain("bun run check");
 });

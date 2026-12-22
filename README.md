@@ -93,7 +93,11 @@ Windows x64, Linux x64, macOS Intel x64 ve macOS Apple Silicon arm64. Windows AR
 
 ## Geliştirme
 
-Bun **1.5.0** kullanılır; standalone binary kullanıcıda Bun gerektirmez.
+Bun **1.5.0** kullanılır. Ata Dil CLI'si artık tamamen Bun'ın AOT (ahead-of-time) derleme
+API'siyle (`Bun.build()`, `compile.aot: true`) makine koduna derlenir; dağıtılan binary'ler
+JIT içermez ve kullanıcı tarafında Bun kurulumu gerektirmez. `.ata` programları ise değişmeden
+mevcut tree-walk yorumlayıcıyla çalışmaya devam eder — AOT yalnızca CLI/yorumlayıcı
+uygulamasının kendisini derler.
 
 ```sh
 bun ci
@@ -101,7 +105,18 @@ bun run check
 bun run build
 ```
 
-`check` tip, lint, biçim ve test kontrollerini çalıştırır. `check:release` dört hedefin derlemesini, asset bütünlüğünü ve mevcut platform binary/yerel installer smoke testlerini ekler. Önce `bun run release:runtime` ile resmi Bun runtime önbelleğini hazırlayın; `bun run release:prepare` ağ kullanmadan dokuz asset üretir. `dağıtım/` generated dosyalardır ve Git tarafından izlenmez.
+`check` tip, lint, biçim ve test kontrollerini çalıştırır. `build`, yerel platform için AOT
+binary'sini `dağıtım/` altına üretir. `bun test --aot` test paketini derlenmiş (AOT) kod
+üzerinden de çalıştırır; `check:release` bunu ek bir doğrulama adımı olarak içerir.
+
+Bun 1.5'in AOT derlemesi yalnızca çalıştığı makinenin platformu için üretim yapabilir (çapraz
+derleme desteklenmez); bu yüzden dört hedef platform (Windows x64, Linux x64, macOS Intel x64,
+macOS Apple Silicon arm64) CI'da dört ayrı native runner'da ayrı ayrı derlenir ve bir
+birleştirme işinde paketlenir — bkz. `.github/workflows/yayın.yml`. Yerelde `bun run
+release:build` yalnızca o anki platformun release binary'sini `dağıtım/yayın/` altına üretir;
+`bun run release:prepare` bunu derleyip installer dosyaları ve SHA-256 checksum'larıyla
+(yalnızca o platform için) paketler. `check:release` bu zinciri, binary/yerel installer smoke
+testleriyle birlikte çalıştırır. `dağıtım/` generated dosyalardır ve Git tarafından izlenmez.
 
 ## Dokümantasyon
 

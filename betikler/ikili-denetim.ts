@@ -24,7 +24,7 @@ async function smoke() {
       resolve(
         projeKökü,
         "dağıtım",
-        Bun.argv.includes("--release") ? `release/${hedef.asset}` : hedef.çıktı,
+        Bun.argv.includes("--release") ? `yayın/${hedef.asset}` : hedef.dosya,
       ),
       binary,
     );
@@ -198,6 +198,15 @@ async function smoke() {
       ),
     ]);
     karşılaştır(["çalıştır", modülGirişi], 0, "ortak\na\nb\nana\n1\n2\n");
+    // Modül çevrimi: ATA6003 hem kaynaktan hem derlenmiş binary'den aynı zincirle üretilmeli.
+    await Promise.all([
+      Bun.write(join(geçici, "geçici testler/modüller/döngü-a.ata"), '"döngü-b" kullan'),
+      Bun.write(join(geçici, "geçici testler/modüller/döngü-b.ata"), '"döngü-a" kullan'),
+    ]);
+    await Bun.write(join(geçici, modülGirişi), '"döngü-a" kullan');
+    karşılaştır(["denetle", modülGirişi], 1, "ATA6003");
+    karşılaştır(["çalıştır", modülGirişi], 1, "ATA6003");
+
     await Bun.write(
       join(geçici, "geçici testler/modüller/hatalı.ata"),
       "// hata\nişlev böl(x: sayı): sayı { x / 0 döndür }",

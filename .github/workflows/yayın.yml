@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 jobs:
-  build:
+  check:
     runs-on: ubuntu-24.04
     outputs:
       version: ${{ steps.metadata.outputs.version }}
@@ -28,16 +28,130 @@ jobs:
           RELEASE_TAG: ${{ github.ref_name }}
         run: bun run betikler/yayın.ts "$RELEASE_TAG"
       - run: bun run check
-      - name: Bun runtime önbelleğini hazırla
-        run: bun run release:runtime
-      - run: bun run release:prepare
+  derle-windows-x64:
+    needs: check
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: "1.5.0"
+      - run: bun ci
+      - name: AOT release derlemesi (native Windows x64)
+        run: bun run release:build
       - run: bun run betikler/ikili-denetim.ts --release
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: ata-windows-x64-aot
+          path: dağıtım/yayın/*
+          if-no-files-found: error
+  derle-linux-x64:
+    needs: check
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: "1.5.0"
+      - run: bun ci
+      - name: AOT release derlemesi (native Linux x64)
+        run: bun run release:build
+      - run: bun run betikler/ikili-denetim.ts --release
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: ata-linux-x64-aot
+          path: dağıtım/yayın/*
+          if-no-files-found: error
+  derle-darwin-x64:
+    needs: check
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: "1.5.0"
+      - run: bun ci
+      - name: AOT release derlemesi (native macOS Intel x64)
+        run: bun run release:build
+      - run: bun run betikler/ikili-denetim.ts --release
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: ata-darwin-x64-aot
+          path: dağıtım/yayın/*
+          if-no-files-found: error
+  derle-darwin-arm64:
+    needs: check
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: "1.5.0"
+      - run: bun ci
+      - name: AOT release derlemesi (native Apple Silicon arm64)
+        run: bun run release:build
+      - run: bun run betikler/ikili-denetim.ts --release
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: ata-darwin-arm64-aot
+          path: dağıtım/yayın/*
+          if-no-files-found: error
+  build:
+    needs:
+      - check
+      - derle-windows-x64
+      - derle-linux-x64
+      - derle-darwin-x64
+      - derle-darwin-arm64
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ needs.check.outputs.version }}
+      prerelease: ${{ needs.check.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: "1.5.0"
+      - run: bun ci
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
+        with:
+          name: ata-windows-x64-aot
+          path: dağıtım/yayın
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
+        with:
+          name: ata-linux-x64-aot
+          path: dağıtım/yayın
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
+        with:
+          name: ata-darwin-x64-aot
+          path: dağıtım/yayın
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
+        with:
+          name: ata-darwin-arm64-aot
+          path: dağıtım/yayın
+      - name: Dört native AOT binary'sini paketle (installer + checksum)
+        run: bun run release:paketle
       - name: Ağ kullanmadan Linux install ve uninstall smoke
         run: bun run test:installer
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
-          name: ata-${{ steps.metadata.outputs.version }}-release-candidate
-          path: dağıtım/release/*
+          name: ata-${{ needs.check.outputs.version }}-release-candidate
+          path: dağıtım/yayın/*
           if-no-files-found: error
   verify-unix:
     name: Unix (${{ matrix.asset }})
@@ -62,7 +176,7 @@ jobs:
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
         with:
           name: ata-${{ needs.build.outputs.version }}-release-candidate
-          path: dağıtım/release
+          path: dağıtım/yayın
       - name: Unix artifact ve yerel installer doğrulaması
         shell: bash
         env:
@@ -81,7 +195,7 @@ jobs:
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
         with:
           name: ata-${{ needs.build.outputs.version }}-release-candidate
-          path: dağıtım/release
+          path: dağıtım/yayın
       - name: Windows x64 artifact ve PowerShell 7 yerel installer doğrulaması
         shell: pwsh
         env:
@@ -107,7 +221,7 @@ jobs:
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
         with:
           name: ata-${{ needs.build.outputs.version }}-release-candidate
-          path: dağıtım/release
+          path: dağıtım/yayın
       - name: İndirilen assetleri ve tag eşleşmesini tekrar doğrula
         env:
           RELEASE_TAG: ${{ github.ref_name }}
@@ -127,4 +241,4 @@ jobs:
             false) flags=(--latest) ;;
             *) echo 'Geçersiz prerelease bilgisi.' >&2; exit 1 ;;
           esac
-          gh release create "$RELEASE_TAG" dağıtım/release/* --verify-tag "${flags[@]}" --title "Ata Dil $VERSION" --notes-file "belgeler/sürümler/$VERSION.md"
+          gh release create "$RELEASE_TAG" dağıtım/yayın/* --verify-tag "${flags[@]}" --title "Ata Dil $VERSION" --notes-file "belgeler/sürümler/$VERSION.md"

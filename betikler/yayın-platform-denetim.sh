@@ -5,7 +5,7 @@ set -eu
 asset=$1
 surum=$2
 kok=$(CDPATH= cd "$(dirname "$0")/.." && pwd -P)
-release=${3:-$kok/dağıtım/release}
+release=${3:-$kok/dağıtım/yayın}
 release=$(CDPATH= cd "$release" && pwd)
 os=$(uname -s)
 mimari=$(uname -m)
