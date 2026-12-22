@@ -30,7 +30,13 @@ function hata(kod: ProjeHatası["kod"], mesaj: string): ProjeBaşlatmaDönüşü
 }
 
 function enoentMi(h: unknown): boolean {
-  return h instanceof Error && "code" in h && h.code === "ENOENT";
+  // ENOTDIR da "yok" sayılır: `kaynak` bir DOSYA ise, `kaynak/ana.ata`'yı lstat
+  // etmek Linux'ta ENOENT değil ENOTDIR fırlatır (Windows'ta ise genelde ENOENT
+  // gelir). Her iki durumda da gerçek sorun ayrı bir kontrolle (`kaynak`'ın
+  // kendisi) zaten ATA7010 olarak yakalanıyor; burada amaç yalnızca bu yan
+  // etkiyi beklenmeyen bir ATA7011'e düşürmemek.
+  if (!(h instanceof Error) || !("code" in h)) return false;
+  return h.code === "ENOENT" || h.code === "ENOTDIR";
 }
 
 /**

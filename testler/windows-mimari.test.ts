@@ -19,7 +19,7 @@ Add-Type 'public class AtaRuntimeGetter { public static string OSArchitecture { 
 Add-Type 'public class AtaBrokenRuntimeGetter { public static string OSArchitecture { get { throw new System.InvalidOperationException(); } } }'
 $runtimeOku = \${function:AtaRuntimeMimarisi}
 try { [AtaLegacyRuntimeInformation]::OSArchitecture; throw 'Eksik API hatası üretilmedi' }
-catch { if ($_.Exception.Message -notlike "*property 'OSArchitecture' cannot be found*") { throw } }
+catch { if ($_.FullyQualifiedErrorId -ne 'PropertyNotFoundStrict') { throw } }
 if ($null -ne (& $runtimeOku -BilgiTipi ([AtaLegacyRuntimeInformation]))) { throw 'Eksik API fallback kullanmalı' }
 if ((AtaMimariNormalize (& $runtimeOku -BilgiTipi ([AtaRuntimeGetter]))) -ne 'x64') { throw 'RuntimeInformation x64 okumalı' }
 if ($null -ne (& $runtimeOku -BilgiTipi ([AtaBrokenRuntimeGetter]))) { throw 'Getter hatası fallback kullanmalı' }

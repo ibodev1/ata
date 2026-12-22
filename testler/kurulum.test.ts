@@ -16,7 +16,15 @@ const sh = windows
   : "sh";
 const abc = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
 
-test(
+// Git for Windows'un bash.exe'si (MSYS2 runtime), verilen PATH'i ne olursa olsun
+// başına kendi `/usr/bin` (ve `/ucrt64/bin`, `/c/bin`) dizinlerini ekler (doğrulandı:
+// aynı makinede `cmd /c "set PATH=...&& bash -c ..."` ile yeniden üretildi). Bu yüzden
+// buradaki `uname`/`chmod` taklitleri PATH üzerinden gerçek `/usr/bin/uname`'in önüne
+// hiçbir zaman geçemez; test Windows'ta platformdan bağımsız olamaz. Bu "git-bash
+// eksik" değil, Windows'ta bu mocking tekniğinin çalışmadığı gerçek ve kalıcı bir
+// platform sınırıdır; gerçek Linux/macOS (yerelde veya CI'da) bu testleri eksiksiz
+// çalıştırır. Windows kullanıcıları zaten kur.sh değil kur.ps1 kullanır.
+test.skipIf(windows)(
   "sh installer boşluklu HOME, chmod, temp cleanup ve değiştirilmiş dosya korunumunu sağlar",
   async () => {
     const geçici = await mkdtemp(join(tmpdir(), "ata-sh-home-"));
@@ -92,7 +100,8 @@ function psYazısı(metin: string) {
   return `'${metin.replaceAll("'", "''")}'`;
 }
 
-test(
+// Aynı MSYS2 PATH sınırlaması (yukarıdaki not); bu test de `uname` taklidine dayanır.
+test.skipIf(windows)(
   "sh release smoke symlink TMPDIR'dan bağımsızdır; installer bağlantılı hedefi reddeder",
   async () => {
     const geçici = await realpath(await mkdtemp(join(tmpdir(), "ata-smoke-link-")));
@@ -234,7 +243,11 @@ test.each(ağSenaryoları)(
   ENTEGRASYON_ZAMAN_ASIMI_MS,
 );
 
-test.each([
+// Aynı MSYS2 PATH sınırlaması (dosya başındaki not): `uname` taklidi Windows'ta
+// geçerli olmaz. 6 senaryodan 2'si (desteklenmeyen os/arch bekleyenler) gerçek
+// host bilgisiyle de "desteklenmiyor" çıktığı için tesadüfen geçerdi; testin
+// amacını (asset seçimini) doğrulamadıklarından tutarlılık için hepsi atlanır.
+test.skipIf(windows).each([
   { os: "Linux", arch: "x86_64", asset: "ata-linux-x64" },
   { os: "Darwin", arch: "x86_64", asset: "ata-darwin-x64" },
   { os: "Darwin", arch: "arm64", asset: "ata-darwin-arm64" },
