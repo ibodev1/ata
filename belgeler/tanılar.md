@@ -1,81 +1,85 @@
 # Tanı kodları
 
-Tanılar kaynak yolu, konum, kod ve Türkçe açıklama taşır. `ATA1xxx` sözcük çözümleme, `ATA2xxx` ayrıştırma, `ATA3xxx` isim/tip adı çözümleme, `ATA4xxx` tip/anlamsal denetim, `ATA5xxx` çalışma zamanı ailesidir. `ATA6xxx` modül kullanımı ailesidir; bildirim konumu, yerel yollar, yükleme, döngüler, dışarı açık adlara erişim ve kullanım bağlamaları doğrulanır. `ATA7xxx` `ata.proje` (proje dosyası) ve `ata.kilit` (kilit dosyası) ailesidir; bu ikisi mevcut `.ata` sözcük/ayrıştırıcısından tamamen bağımsız, küçük ve strict ayrı bir DSL ile ayrıştırılır ve bu aşamada CLI'ya veya modül/çalışma zamanına bağlanmaz. `denetle` erişilen modülleri bağımlılıklar önce olacak şekilde analiz eder; ad alanı/seçici değer ve tip bağlamalarında nominal kimliği korur. `çalıştır` bütün bağımlılıklar statik olarak başarılıysa modülleri bağımlılıklar önce olacak şekilde bir kez yürütür. CLI kullanım, dosya uzantısı ve giriş dosyasının/UTF-8'in okuma hataları da kod taşımayan Türkçe mesajlardır. Başarı çıkışı 0, Ata/CLI hatası 1'dir.
+Tanılar kaynak yolu, konum, kod ve Türkçe açıklama taşır. `ATA1xxx` sözcük çözümleme, `ATA2xxx` ayrıştırma, `ATA3xxx` isim/tip adı çözümleme, `ATA4xxx` tip/anlamsal denetim, `ATA5xxx` çalışma zamanı ailesidir. `ATA6xxx` modül kullanımı ailesidir; bildirim konumu, yerel yollar, yükleme, döngüler, dışarı açık adlara erişim ve kullanım bağlamaları doğrulanır. `ATA7xxx` `ata.proje` (proje dosyası), `ata.kilit` (kilit dosyası), proje kökü çözümlemesi ve `ata başlat` ailesidir. `ata.proje`/`ata.kilit` mevcut `.ata` sözcük/ayrıştırıcısından tamamen bağımsız, küçük ve strict ayrı bir DSL ile ayrıştırılır; bu ikisi henüz CLI/modül/çalışma zamanına bağlanmaz. Proje kökü çözümlemesi (`ATA7008`/`ATA7009`) ve `ata başlat` (`ATA7003`/`ATA7010`/`ATA7011`) ise doğrudan CLI'ya bağlıdır ve bir kaynak konumu DEĞİL bir dosya sistemi yolu taşır; bu ikisi `${kod} (hata): ${mesaj}` biçiminde, konum bloğu olmadan basılır. `denetle` erişilen modülleri bağımlılıklar önce olacak şekilde analiz eder; ad alanı/seçici değer ve tip bağlamalarında nominal kimliği korur. `çalıştır` bütün bağımlılıklar statik olarak başarılıysa modülleri bağımlılıklar önce olacak şekilde bir kez yürütür. CLI kullanım, dosya uzantısı ve giriş dosyasının/UTF-8'in okuma hataları da kod taşımayan Türkçe mesajlardır. Başarı çıkışı 0, Ata/CLI hatası 1'dir.
 
 Tablo kaynakta kullanılan bütün kodları kapsar. Bir kod aynı denetim kuralının farklı bağlamlarında kullanılabilir. Çalışma zamanı ortam/durum tanıları savunma denetimlerini de kapsar; normal statik denetimden geçmiş kaynakta her birinin oluşması beklenmez.
 
-| Kod     | Kısa anlam                                             | Aşama      |
-| ------- | ------------------------------------------------------ | ---------- |
-| ATA1001 | Geçersiz karakter                                      | Sözcük     |
-| ATA1002 | Kapanmamış yazı / yerleştirme                          | Sözcük     |
-| ATA1003 | Geçersiz kaçış                                         | Sözcük     |
-| ATA1004 | Kapanmamış blok yorumu                                 | Sözcük     |
-| ATA2001 | Geçersiz sözdizimi                                     | Ayrıştırma |
-| ATA2002 | Güvenli olmayan tam sayı / sonlu olmayan sayı literali | Ayrıştırma |
-| ATA3001 | Tanımsız değer adı                                     | İsim       |
-| ATA3002 | Aynı kapsamda yinelenen değer/işlev adı                | İsim       |
-| ATA3003 | Yinelenen parametre                                    | İsim       |
-| ATA3004 | Tanımsız tip adı                                       | İsim       |
-| ATA3005 | Yinelenen yapı/seçenek tip adı                         | İsim       |
-| ATA4001 | Bildirim, atama, liste veya alan tip uyuşmazlığı       | Tip        |
-| ATA4002 | Mantık olmayan koşul                                   | Tip        |
-| ATA4003 | Değişmez bağa atama                                    | Tip        |
-| ATA4004 | Yanlış argüman sayısı                                  | Tip        |
-| ATA4005 | Yanlış argüman tipi                                    | Tip        |
-| ATA4006 | Dönüş değeri/tipi uyuşmazlığı                          | Tip        |
-| ATA4007 | Bütün yollarda dönüş sağlanmıyor                       | Tip        |
-| ATA4008 | Başlangıç değerinden tip çıkarılamıyor                 | Tip        |
-| ATA4009 | İşlev olmayan değeri çağırma                           | Tip        |
-| ATA4010 | İşlevi değer olarak kullanma                           | Tip        |
-| ATA4011 | İşleç operand tipi uyuşmazlığı                         | Tip        |
-| ATA4012 | Liste olmayan döngü hedefi                             | Tip        |
-| ATA4013 | İşlev dışında dönüş                                    | Tip        |
-| ATA4014 | İç içe isteğe bağlı tip                                | Tip        |
-| ATA4015 | Hiç sonucunu yazdırma                                  | Tip        |
-| ATA4016 | Hiç sonucunu yazıya yerleştirme                        | Tip        |
-| ATA4017 | Eksik yapı alanı                                       | Tip        |
-| ATA4018 | Yinelenen yapı alanı                                   | Tip        |
-| ATA4019 | Bilinmeyen yapı alanı                                  | Tip        |
-| ATA4020 | Yapı gerektiren erişim/oluşturma                       | Tip        |
-| ATA4021 | Liste olmayan indeksleme hedefi                        | Tip        |
-| ATA4022 | Sayı olmayan indeks                                    | Tip        |
-| ATA4023 | Boş seçenek bildirimi                                  | Tip        |
-| ATA4024 | Yinelenen seçenek üyesi                                | Tip        |
-| ATA4025 | Seçenek olmayan tipte üye erişimi                      | Tip        |
-| ATA4026 | Bilinmeyen seçenek üyesi                               | Tip        |
-| ATA4027 | Seçenek olmayan eşleştirme hedefi                      | Tip        |
-| ATA4028 | Farklı seçenek tipinden desen                          | Tip        |
-| ATA4029 | Yinelenen eşleştirme deseni                            | Tip        |
-| ATA4030 | Eksik eşleştirme kolları                               | Tip        |
-| ATA4031 | Birden fazla diğer kolu                                | Tip        |
-| ATA4032 | Son sırada olmayan diğer kolu                          | Tip        |
-| ATA4033 | Ulaşılamaz diğer kolu                                  | Tip        |
-| ATA4034 | Değer tipi/konumunda geçersiz hiç kullanımı            | Tip        |
-| ATA4035 | Modül ad alanının normal değer olarak kullanılması     | Tip        |
-| ATA5001 | Sıfıra bölme                                           | Çalışma    |
-| ATA5002 | Sıfıra göre kalan                                      | Çalışma    |
-| ATA5003 | Sonlu olmayan aritmetik sonuç                          | Çalışma    |
-| ATA5004 | Ortam bağlama/arama/atama sorunu                       | Çalışma    |
-| ATA5005 | Beklenmeyen değer veya yürütme durumu                  | Çalışma    |
-| ATA5006 | Çağrı derinliği sınırı                                 | Çalışma    |
-| ATA5007 | Girdi okunamadı                                        | Çalışma    |
-| ATA5008 | Güvenli tam sayı olmayan doğrudan indeks               | Çalışma    |
-| ATA5009 | Sınır dışı doğrudan indeks                             | Çalışma    |
-| ATA6001 | Modül dosyası bulunamadı                               | Modül      |
-| ATA6002 | Geçersiz modül yolu / normal dosya olmayan hedef       | Modül      |
-| ATA6003 | Döngüsel modül bağımlılığı (kendini kullanma dahil)    | Modül      |
-| ATA6004 | Modülde erişilebilir export adı bulunamadı             | Modül      |
-| ATA6005 | Geçersiz varsayılan modül ad alanı                     | Modül      |
-| ATA6006 | Geçersiz konumda kullan bildirimi                      | Ön yüz     |
-| ATA6007 | Aynı canonical modül/export için yinelenen bağlama     | Modül      |
-| ATA6008 | Modül okuma / UTF-8 / kanonikleştirme hatası           | Modül      |
-| ATA7001 | Proje/kilit dosyası sözcük hatası                      | Proje      |
-| ATA7002 | Proje dosyası biçim/alan hatası                        | Proje      |
-| ATA7003 | Proje adı veya bağımlılık adı (takma ad) hatası        | Proje      |
-| ATA7004 | Bağımlılık bildirimi / seçici hatası                   | Proje      |
-| ATA7005 | Geçersiz SemVer 2.0.0 sürümü                           | Proje      |
-| ATA7006 | Geçersiz `kaynak`/`giriş` yolu                         | Proje      |
-| ATA7007 | Kilit dosyası yapı hatası                              | Kilit      |
+| Kod     | Kısa anlam                                                    | Aşama      |
+| ------- | ------------------------------------------------------------- | ---------- |
+| ATA1001 | Geçersiz karakter                                             | Sözcük     |
+| ATA1002 | Kapanmamış yazı / yerleştirme                                 | Sözcük     |
+| ATA1003 | Geçersiz kaçış                                                | Sözcük     |
+| ATA1004 | Kapanmamış blok yorumu                                        | Sözcük     |
+| ATA2001 | Geçersiz sözdizimi                                            | Ayrıştırma |
+| ATA2002 | Güvenli olmayan tam sayı / sonlu olmayan sayı literali        | Ayrıştırma |
+| ATA3001 | Tanımsız değer adı                                            | İsim       |
+| ATA3002 | Aynı kapsamda yinelenen değer/işlev adı                       | İsim       |
+| ATA3003 | Yinelenen parametre                                           | İsim       |
+| ATA3004 | Tanımsız tip adı                                              | İsim       |
+| ATA3005 | Yinelenen yapı/seçenek tip adı                                | İsim       |
+| ATA4001 | Bildirim, atama, liste veya alan tip uyuşmazlığı              | Tip        |
+| ATA4002 | Mantık olmayan koşul                                          | Tip        |
+| ATA4003 | Değişmez bağa atama                                           | Tip        |
+| ATA4004 | Yanlış argüman sayısı                                         | Tip        |
+| ATA4005 | Yanlış argüman tipi                                           | Tip        |
+| ATA4006 | Dönüş değeri/tipi uyuşmazlığı                                 | Tip        |
+| ATA4007 | Bütün yollarda dönüş sağlanmıyor                              | Tip        |
+| ATA4008 | Başlangıç değerinden tip çıkarılamıyor                        | Tip        |
+| ATA4009 | İşlev olmayan değeri çağırma                                  | Tip        |
+| ATA4010 | İşlevi değer olarak kullanma                                  | Tip        |
+| ATA4011 | İşleç operand tipi uyuşmazlığı                                | Tip        |
+| ATA4012 | Liste olmayan döngü hedefi                                    | Tip        |
+| ATA4013 | İşlev dışında dönüş                                           | Tip        |
+| ATA4014 | İç içe isteğe bağlı tip                                       | Tip        |
+| ATA4015 | Hiç sonucunu yazdırma                                         | Tip        |
+| ATA4016 | Hiç sonucunu yazıya yerleştirme                               | Tip        |
+| ATA4017 | Eksik yapı alanı                                              | Tip        |
+| ATA4018 | Yinelenen yapı alanı                                          | Tip        |
+| ATA4019 | Bilinmeyen yapı alanı                                         | Tip        |
+| ATA4020 | Yapı gerektiren erişim/oluşturma                              | Tip        |
+| ATA4021 | Liste olmayan indeksleme hedefi                               | Tip        |
+| ATA4022 | Sayı olmayan indeks                                           | Tip        |
+| ATA4023 | Boş seçenek bildirimi                                         | Tip        |
+| ATA4024 | Yinelenen seçenek üyesi                                       | Tip        |
+| ATA4025 | Seçenek olmayan tipte üye erişimi                             | Tip        |
+| ATA4026 | Bilinmeyen seçenek üyesi                                      | Tip        |
+| ATA4027 | Seçenek olmayan eşleştirme hedefi                             | Tip        |
+| ATA4028 | Farklı seçenek tipinden desen                                 | Tip        |
+| ATA4029 | Yinelenen eşleştirme deseni                                   | Tip        |
+| ATA4030 | Eksik eşleştirme kolları                                      | Tip        |
+| ATA4031 | Birden fazla diğer kolu                                       | Tip        |
+| ATA4032 | Son sırada olmayan diğer kolu                                 | Tip        |
+| ATA4033 | Ulaşılamaz diğer kolu                                         | Tip        |
+| ATA4034 | Değer tipi/konumunda geçersiz hiç kullanımı                   | Tip        |
+| ATA4035 | Modül ad alanının normal değer olarak kullanılması            | Tip        |
+| ATA5001 | Sıfıra bölme                                                  | Çalışma    |
+| ATA5002 | Sıfıra göre kalan                                             | Çalışma    |
+| ATA5003 | Sonlu olmayan aritmetik sonuç                                 | Çalışma    |
+| ATA5004 | Ortam bağlama/arama/atama sorunu                              | Çalışma    |
+| ATA5005 | Beklenmeyen değer veya yürütme durumu                         | Çalışma    |
+| ATA5006 | Çağrı derinliği sınırı                                        | Çalışma    |
+| ATA5007 | Girdi okunamadı                                               | Çalışma    |
+| ATA5008 | Güvenli tam sayı olmayan doğrudan indeks                      | Çalışma    |
+| ATA5009 | Sınır dışı doğrudan indeks                                    | Çalışma    |
+| ATA6001 | Modül dosyası bulunamadı                                      | Modül      |
+| ATA6002 | Geçersiz modül yolu / normal dosya olmayan hedef              | Modül      |
+| ATA6003 | Döngüsel modül bağımlılığı (kendini kullanma dahil)           | Modül      |
+| ATA6004 | Modülde erişilebilir export adı bulunamadı                    | Modül      |
+| ATA6005 | Geçersiz varsayılan modül ad alanı                            | Modül      |
+| ATA6006 | Geçersiz konumda kullan bildirimi                             | Ön yüz     |
+| ATA6007 | Aynı canonical modül/export için yinelenen bağlama            | Modül      |
+| ATA6008 | Modül okuma / UTF-8 / kanonikleştirme hatası                  | Modül      |
+| ATA7001 | Proje/kilit dosyası sözcük hatası                             | Proje      |
+| ATA7002 | Proje dosyası biçim/alan hatası                               | Proje      |
+| ATA7003 | Proje adı veya bağımlılık adı (takma ad) hatası               | Proje      |
+| ATA7004 | Bağımlılık bildirimi / seçici hatası                          | Proje      |
+| ATA7005 | Geçersiz SemVer 2.0.0 sürümü                                  | Proje      |
+| ATA7006 | Geçersiz `kaynak`/`giriş` yolu                                | Proje      |
+| ATA7007 | Kilit dosyası yapı hatası                                     | Kilit      |
+| ATA7008 | Geçersiz proje kökü                                           | Proje kökü |
+| ATA7009 | Proje manifesti okunamadı (dosya sistemi)                     | Proje kökü |
+| ATA7010 | `ata başlat` hedefi kullanılamaz (çakışma/sembolik bağlantı)  | Başlatma   |
+| ATA7011 | Proje oluşturma veya geri alma sırasında dosya sistemi hatası | Başlatma   |
 
 `denetle` yorumlayıcıyı çalıştırmaz. Örneğin `1 / 0 yazdır` denetimden geçer; `çalıştır` ATA5001 üretir. Çalışma zamanı hatası öncesindeki program çıktıları korunur.
 
@@ -104,3 +108,13 @@ Modülün ayrıştırma, isim/tip ve çalışma zamanı tanıları kendi kaynak 
 - `ATA7005`: `sürüm` değeri SemVer 2.0.0 ile uyuşmuyor (ör. başta sıfırlı sayı, eksik bileşen, boş ön sürüm/yapı tanımlayıcısı).
 - `ATA7006`: `kaynak` veya `giriş` değeri mutlak, sürücü/UNC/URL biçiminde, `\` ayırıcılı, kontrol karakterli veya proje kökü dışına çıkıyor (`..`); `giriş` ayrıca `.ata` uzantısı zorunlu kılar.
 - `ATA7007`: Kilit dosyasında `biçim 1` eksik/geçersiz, bilinmeyen alan, yinelenen paket düğümü/bağımlılık kenarı, eksik paket hedefi, bilinmeyen `nesne` formatı veya formatına uymayan `commit` kimliği.
+
+## Proje kökü ve `ata başlat` tanılarını giderme
+
+`ata`'nın proje komutları (`ata başlat`, ileride `ata getir`, proje modunda `ata çalıştır`/`denetle`) çalışma dizininin KENDİSİNİ proje kökü sayar; üst dizinlere doğru otomatik `ata.proje` araması yapılmaz. Bu ailenin tanıları bir dosya içindeki satır/sütunu değil bir dosya sistemi yolunu işaret eder ve konum bloğu olmadan `${kod} (hata): ${mesaj}` biçiminde basılır.
+
+- `ATA7008`: Verilen çalışma dizini yok, gerçek bir dizin değil veya erişilemiyor. Yolu ve izinleri kontrol edin.
+- `ATA7009`: Kökte bir `ata.proje` var ama okunamıyor (normal dosya değil, izin reddi veya UTF-8 hatası); manifestin İÇERİĞİ bozuksa bunun yerine `ATA7001`/`ATA7002` ailesi üretilir.
+- `ATA7003` (`ata başlat` bağlamında): Dizin adından geçerli bir proje adı türetilemedi (örn. kırpıldıktan ve küçük harf/128 kod noktası kurtarması denendikten sonra ad hâlâ boş). Dizini geçerli bir adla yeniden adlandırın.
+- `ATA7010`: `ata başlat` hedefi kullanılamaz: `ata.proje` zaten var, `kaynak` normal bir dizin değil (dosya/sembolik bağlantı/junction), `kaynak/ana.ata` zaten var veya `.gitignore` normal bir dosya değil (sembolik bağlantı). Mesaj hangi hedefin sorunlu olduğunu adıyla belirtir; yeni bir proje için boş bir dizin kullanın veya çakışan dosyayı/bağlantıyı kaldırın.
+- `ATA7011`: Proje oluşturma sırasında beklenmeyen bir dosya sistemi hatası oluştu (izin reddi, disk hatası, eşzamanlı bir işlemin hedefi değiştirmesi) veya bu hatadan sonraki geri alma tamamlanamadı (ör. `.gitignore` geri alınırken dosyanın başka bir işlemce değiştirildiği görüldü). Bu işlemin oluşturduğu dosyalar mümkün olduğunca geri alınır; mesaj geri alınamayan kısmı adıyla belirtir.

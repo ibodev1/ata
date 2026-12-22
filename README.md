@@ -41,7 +41,25 @@ curl -fsSL https://github.com/ibodev1/ata/releases/latest/download/kaldir.sh | s
 
 ## Hızlı başlangıç
 
-`merhaba.ata` dosyası oluşturun:
+Boş bir dizinde:
+
+```bash
+mkdir hesaplayici && cd hesaplayici
+ata başlat
+ata çalıştır kaynak/ana.ata
+```
+
+`ata başlat` mevcut çalışma dizininde doğrudan geliştirilmeye hazır bir proje oluşturur (path argümanı kabul etmez). Dizin adından proje adını türetir ve şu ağacı üretir:
+
+```text
+hesaplayici/
+├── ata.proje
+├── .gitignore
+└── kaynak/
+    └── ana.ata
+```
+
+Tek bir dosyayla denemek isterseniz proje dışında da çalışır — `merhaba.ata` dosyası oluşturun:
 
 ```ata
 sabit ad = "Dünya"
@@ -81,11 +99,12 @@ Seçici kullanım `"matematik" içinden topla kullan`, takma ad ise `"matematik"
 ```text
 ata çalıştır <dosya>
 ata denetle <dosya>
+ata başlat
 ata sürüm
 ata yardım
 ```
 
-`denetle`, giriş dosyasından erişilen bütün modülleri doğrular; kullanıcı kodunu çalıştırmaz. `çalıştır`, aynı doğrulamadan sonra bağımlılıkları ve giriş dosyasını çalıştırır.
+`denetle`, giriş dosyasından erişilen bütün modülleri doğrular; kullanıcı kodunu çalıştırmaz. `çalıştır`, aynı doğrulamadan sonra bağımlılıkları ve giriş dosyasını çalıştırır. `başlat`, mevcut dizinde yeni bir proje oluşturur; var olan dosyaların üzerine yazmaz ve Git ile hiçbir şekilde etkileşmez (henüz `git init` çalıştırmaz, bağımlılık indirmez, `ata.kilit` üretmez — bkz. [proje dosyası referansı](belgeler/tanılar.md#proje-kökü-ve-ata-başlat-tanılarını-giderme)).
 
 ## Desteklenen platformlar
 

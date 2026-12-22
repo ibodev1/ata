@@ -57,3 +57,9 @@ export type {
   KilitNesneFormatı,
   KilitPaketi,
 } from "./proje/kilit-model.ts";
+export { projeKöküÇöz, MANİFEST_DOSYA_ADI } from "./proje/kök.ts";
+export type { ProjeKöküSonucu, ProjeHatası } from "./proje/kök.ts";
+export { manifestYazısınıÜret } from "./proje/manifest-yazıcı.ts";
+export type { ManifestYazmaAlanları } from "./proje/manifest-yazıcı.ts";
+export { projeyiBaşlat, dizinAdındanProjeAdıTüret } from "./proje/başlat.ts";
+export type { ProjeBaşlatmaSonucu, ProjeBaşlatmaDönüşü } from "./proje/başlat.ts";

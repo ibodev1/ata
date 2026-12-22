@@ -311,7 +311,9 @@ export function manifestiAyrıştır(kaynak: Kaynak): ManifestAyrıştırmaSonuc
   };
 }
 
-function projeAdıHatası(ad: string): string | null {
+// `ad` alanı CLI tarafında da (ör. `ata başlat`ın dizin adından türettiği proje
+// adını aynı kurala göre doğrulamak için) kullanıldığından dışa aktarılır.
+export function projeAdıHatası(ad: string): string | null {
   if (ad.length === 0) return "Proje adı boş olamaz.";
   if (ad !== ad.trim()) return "Proje adı başında veya sonunda boşluk içeremez.";
   if (/\p{Cc}/u.test(ad)) return "Proje adında kontrol karakteri kullanılamaz.";

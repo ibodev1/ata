@@ -273,6 +273,45 @@ async function smoke() {
       '"../b/m" b olarak kullan\nişlev çağır(): sayı { b::böl(1 / 0) döndür }',
     );
     karşılaştır(["çalıştır", modülGirişi], 1, "a/m.ata:2:30");
+
+    // `ata başlat` (A32): JIT ve binary aynı (normalize edilmiş) proje adıyla
+    // aynı çıktıyı üretmeli; oluşturulan proje binary ile denetlenip
+    // çalıştırılabilmeli; zaten var olan projede binary de ATA7010 ile durmalı.
+    const başlatKaynakKök = join(geçici, "başlat-jit", "proje");
+    const başlatBinaryKök = join(geçici, "başlat-binary", "proje");
+    await mkdir(başlatKaynakKök, { recursive: true });
+    await mkdir(başlatBinaryKök, { recursive: true });
+    const başlatKaynakSonucu = çalıştır(
+      [process.execPath, "run", cli, "başlat"],
+      başlatKaynakKök,
+      false,
+    );
+    const başlatBinarySonucu = çalıştır([binary, "başlat"], başlatBinaryKök, true);
+    assert.deepEqual(başlatBinarySonucu, başlatKaynakSonucu, "başlat");
+    assert.equal(başlatBinarySonucu.kod, 0);
+    assert.equal(başlatBinarySonucu.hata, "");
+    assert.ok(başlatBinarySonucu.çıktı.includes("Proje: proje"));
+    assert.ok(başlatBinarySonucu.çıktı.includes("Kaynak: kaynak/"));
+    assert.ok(başlatBinarySonucu.çıktı.includes("Giriş: kaynak/ana.ata"));
+    sayı++;
+    const başlatDenetim = çalıştır([binary, "denetle", "kaynak/ana.ata"], başlatBinaryKök, true);
+    assert.equal(başlatDenetim.kod, 0);
+    assert.equal(başlatDenetim.çıktı, "Denetim başarılı.\n");
+    const başlatÇalıştırma = çalıştır(
+      [binary, "çalıştır", "kaynak/ana.ata"],
+      başlatBinaryKök,
+      true,
+    );
+    assert.equal(başlatÇalıştırma.kod, 0);
+    assert.equal(başlatÇalıştırma.çıktı, "Merhaba, Ata!\n");
+    sayı += 2;
+    const başlatTekrar = çalıştır([binary, "başlat"], başlatBinaryKök, true);
+    assert.equal(başlatTekrar.kod, 1);
+    assert.equal(başlatTekrar.çıktı, "");
+    assert.ok(başlatTekrar.hata.includes("ATA7010 (hata):"));
+    assert.doesNotMatch(başlatTekrar.hata, /Error:|\bat .+\(.*:\d+:\d+\)/);
+    sayı++;
+
     console.log(
       `Binary smoke başarılı: ${sayı} kaynak/binary karşılaştırması; depo dışında, PATH boş.`,
     );

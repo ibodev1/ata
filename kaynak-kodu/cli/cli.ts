@@ -6,6 +6,7 @@ import { modülleriYorumla } from "../çalışma/modüller.ts";
 import { tanıyıGöster } from "../tanılama/göster.ts";
 import { version as sürüm } from "../../package.json";
 import { girdiOku } from "./girdi.ts";
+import { projeyiBaşlat } from "../proje/başlat.ts";
 
 const yardım = `Ata Dil
 
@@ -15,16 +16,37 @@ Kullanım:
 Komutlar:
   çalıştır <dosya>   Ata programını denetle ve çalıştır
   denetle <dosya>    Ata programını çalıştırmadan denetle
+  başlat             Mevcut dizinde yeni bir Ata projesi oluştur
   sürüm              Ata Dil sürümünü göster
   yardım             Bu yardımı göster`;
 
+async function başlatKomutu(): Promise<number> {
+  const sonuç = await projeyiBaşlat();
+  if (!sonuç.başarı) {
+    console.error(`${sonuç.hata.kod} (hata): ${sonuç.hata.mesaj}`);
+    return 1;
+  }
+  const { ad, kaynakDiziniGösterimi, girişYoluGösterimi } = sonuç.sonuç;
+  console.log(
+    `Ata projesi oluşturuldu.\n\n` +
+      `  Proje: ${ad}\n` +
+      `  Kaynak: ${kaynakDiziniGösterimi}\n` +
+      `  Giriş: ${girişYoluGösterimi}\n\n` +
+      `Başlamak için:\n\n` +
+      `  ata denetle ${girişYoluGösterimi}\n` +
+      `  ata çalıştır ${girişYoluGösterimi}`,
+  );
+  return 0;
+}
+
 async function cli(argümanlar: readonly string[]): Promise<number> {
   const [komut, yol] = argümanlar;
-  if (komut === undefined || komut === "yardım" || komut === "sürüm") {
+  if (komut === undefined || komut === "yardım" || komut === "sürüm" || komut === "başlat") {
     if (argümanlar.length > 1) {
       console.error(`'${komut}' komutu ek argüman kabul etmez.`);
       return 1;
     }
+    if (komut === "başlat") return başlatKomutu();
     console.log(komut === "sürüm" ? `Ata Dil ${sürüm}` : yardım);
     return 0;
   }
