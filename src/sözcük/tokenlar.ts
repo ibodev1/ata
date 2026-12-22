@@ -82,7 +82,7 @@ export const ÇokSatırlıAçıklama = createToken({
   start_chars_hint: ["/"],
 });
 
-const ayrılmışSözcükler = [
+export const ayrılmışSözcükler = [
   "sabit",
   "değişken",
   "işlev",

@@ -1,6 +1,6 @@
 # Tanı kodları
 
-Tanılar kaynak yolu, konum, kod ve Türkçe açıklama taşır. `ATA1xxx` sözcük çözümleme, `ATA2xxx` ayrıştırma, `ATA3xxx` isim/tip adı çözümleme, `ATA4xxx` tip/anlamsal denetim, `ATA5xxx` çalışma zamanı ailesidir. `ATA6xxx` modül kullanımı ailesidir; bildirim konumu, yerel yollar, yükleme, döngüler, dışarı açık adlara erişim ve kullanım bağlamaları doğrulanır. `denetle` erişilen modülleri bağımlılıklar önce olacak şekilde analiz eder; ad alanı/seçici değer ve tip bağlamalarında nominal kimliği korur. `çalıştır` bütün bağımlılıklar statik olarak başarılıysa modülleri bağımlılıklar önce olacak şekilde bir kez yürütür. CLI kullanım, dosya uzantısı ve giriş dosyasının/UTF-8'in okuma hataları da kod taşımayan Türkçe mesajlardır. Başarı çıkışı 0, Ata/CLI hatası 1'dir.
+Tanılar kaynak yolu, konum, kod ve Türkçe açıklama taşır. `ATA1xxx` sözcük çözümleme, `ATA2xxx` ayrıştırma, `ATA3xxx` isim/tip adı çözümleme, `ATA4xxx` tip/anlamsal denetim, `ATA5xxx` çalışma zamanı ailesidir. `ATA6xxx` modül kullanımı ailesidir; bildirim konumu, yerel yollar, yükleme, döngüler, dışarı açık adlara erişim ve kullanım bağlamaları doğrulanır. `ATA7xxx` `ata.proje` (proje dosyası) ve `ata.kilit` (kilit dosyası) ailesidir; bu ikisi mevcut `.ata` sözcük/ayrıştırıcısından tamamen bağımsız, küçük ve strict ayrı bir DSL ile ayrıştırılır ve bu aşamada CLI'ya veya modül/çalışma zamanına bağlanmaz. `denetle` erişilen modülleri bağımlılıklar önce olacak şekilde analiz eder; ad alanı/seçici değer ve tip bağlamalarında nominal kimliği korur. `çalıştır` bütün bağımlılıklar statik olarak başarılıysa modülleri bağımlılıklar önce olacak şekilde bir kez yürütür. CLI kullanım, dosya uzantısı ve giriş dosyasının/UTF-8'in okuma hataları da kod taşımayan Türkçe mesajlardır. Başarı çıkışı 0, Ata/CLI hatası 1'dir.
 
 Tablo kaynakta kullanılan bütün kodları kapsar. Bir kod aynı denetim kuralının farklı bağlamlarında kullanılabilir. Çalışma zamanı ortam/durum tanıları savunma denetimlerini de kapsar; normal statik denetimden geçmiş kaynakta her birinin oluşması beklenmez.
 
@@ -69,6 +69,13 @@ Tablo kaynakta kullanılan bütün kodları kapsar. Bir kod aynı denetim kural�
 | ATA6006 | Geçersiz konumda kullan bildirimi                      | Ön yüz     |
 | ATA6007 | Aynı canonical modül/export için yinelenen bağlama     | Modül      |
 | ATA6008 | Modül okuma / UTF-8 / kanonikleştirme hatası           | Modül      |
+| ATA7001 | Proje/kilit dosyası sözcük hatası                      | Proje      |
+| ATA7002 | Proje dosyası biçim/alan hatası                        | Proje      |
+| ATA7003 | Proje adı veya bağımlılık adı (takma ad) hatası        | Proje      |
+| ATA7004 | Bağımlılık bildirimi / seçici hatası                   | Proje      |
+| ATA7005 | Geçersiz SemVer 2.0.0 sürümü                           | Proje      |
+| ATA7006 | Geçersiz `kaynak`/`giriş` yolu                         | Proje      |
+| ATA7007 | Kilit dosyası yapı hatası                              | Kilit      |
 
 `denetle` yorumlayıcıyı çalıştırmaz. Örneğin `1 / 0 yazdır` denetimden geçer; `çalıştır` ATA5001 üretir. Çalışma zamanı hatası öncesindeki program çıktıları korunur.
 
@@ -85,3 +92,15 @@ Tablo kaynakta kullanılan bütün kodları kapsar. Bir kod aynı denetim kural�
 - `ATA4035`: Ad alanını normal değer gibi kullanmayın; `matematik yazdır` yerine dışarı açık bir üyeye `matematik::üye` biçiminde erişin.
 
 Modülün ayrıştırma, isim/tip ve çalışma zamanı tanıları kendi kaynak dosyasında gösterilir. Eksik, okunamayan veya geçersiz hedef ise kullanan dosyanın yol literalinde tanılanır. `ATA6004` istenen ad/son segmenti, `ATA6005` varsayılan adın üretildiği yol literalini, `ATA6007` ikinci bağlamayı işaretler. İçe alınan işlev gövdesindeki hata işlevin dosyasında, argüman değerlendirme hatası çağıran dosyada kalır.
+
+## Proje ve kilit dosyası tanılarını giderme
+
+`ata.proje` ve `ata.kilit`, `.ata` kaynak dosyalarından ayrı bir sözcük/ayrıştırıcıyla okunur; span'ler ham (NFC normalize edilmemiş) dosya metni üzerinden hesaplanır. Bu aşamada bu tanılar yalnızca ayrıştırma/model doğrulamasıdır; CLI, modül yükleyici veya çalışma zamanıyla bağlantılı değildir.
+
+- `ATA7001`: Geçersiz karakter, sonlandırılmamış yazı veya desteklenmeyen kaçış dizisi. Desteklenen kaçışlar yalnız `\"`, `\\`, `\n`, `\r`, `\t`'dir; yerleştirme (`{...}`) ve çok satırlı yazı desteklenmez.
+- `ATA7002`: Manifestin ilk anlamlı satırı `biçim 1` değil, bir alan bilinmiyor/eksik/yinelenmiş veya satırda beklenmeyen ek içerik var. Alanlar ayrı satırda olmalı; `;`/`,` kullanılmaz.
+- `ATA7003`: Proje adı (`ad`) kuralları (boş/kontrol karakteri/baştan-sondan boşluk/128 kod noktası sınırı) veya bağımlılık takma adı kuralları (ayrılmış sözcük, yinelenen takma ad) ihlal edilmiş.
+- `ATA7004`: Bir `bağımlılık` bloğunda `git` veya tam olarak bir seçici (`etiket`/`dal`/`commit`) eksik, yinelenmiş, birden fazla seçici var ya da blok kapatılmamış/bilinmeyen alan içeriyor.
+- `ATA7005`: `sürüm` değeri SemVer 2.0.0 ile uyuşmuyor (ör. başta sıfırlı sayı, eksik bileşen, boş ön sürüm/yapı tanımlayıcısı).
+- `ATA7006`: `kaynak` veya `giriş` değeri mutlak, sürücü/UNC/URL biçiminde, `\` ayırıcılı, kontrol karakterli veya proje kökü dışına çıkıyor (`..`); `giriş` ayrıca `.ata` uzantısı zorunlu kılar.
+- `ATA7007`: Kilit dosyasında `biçim 1` eksik/geçersiz, bilinmeyen alan, yinelenen paket düğümü/bağımlılık kenarı, eksik paket hedefi, bilinmeyen `nesne` formatı veya formatına uymayan `commit` kimliği.

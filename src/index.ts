@@ -42,3 +42,18 @@ export type { Sembol } from "./analiz/kapsam.ts";
 export { yorumla } from "./çalışma/yorumlayıcı.ts";
 export { modülleriYorumla } from "./çalışma/modüller.ts";
 export type { YorumlamaSeçenekleri, YorumlamaSonucu } from "./çalışma/yorumlayıcı.ts";
+export { projeKaynağıOluştur, projeKaynağınıOku } from "./proje/kaynak.ts";
+export { semVerAyrıştır } from "./proje/sürüm.ts";
+export type { SemVerSürümü } from "./proje/sürüm.ts";
+export { kaynakYoluHatası, girişYoluHatası } from "./proje/yol.ts";
+export { manifestiAyrıştır } from "./proje/manifest-ayrıştırıcı.ts";
+export type { ManifestAyrıştırmaSonucu } from "./proje/manifest-ayrıştırıcı.ts";
+export type { Bağımlılık, BağımlılıkSeçicisi, ProjeBelgesi } from "./proje/manifest-model.ts";
+export { kilitiAyrıştır } from "./proje/kilit-ayrıştırıcı.ts";
+export type { KilitAyrıştırmaSonucu } from "./proje/kilit-ayrıştırıcı.ts";
+export type {
+  KilitBağımlılığı,
+  KilitBelgesi,
+  KilitNesneFormatı,
+  KilitPaketi,
+} from "./proje/kilit-model.ts";
