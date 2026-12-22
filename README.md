@@ -1,5 +1,10 @@
 # Ata Dil
 
+<p align="center">
+  <img src="görseller/ata-logo.svg" width="260" alt="Ata Dil - Foks Logosu" />
+</p>
+<p align="center"><i>Foks</i></p>
+
 Ata Dil, Türkçe sözdizimine sahip statik tip denetimli küçük bir programlama dili ve yorumlayıcıdır. Proje hâlâ erken aşamadadır.
 
 ## Kurulum

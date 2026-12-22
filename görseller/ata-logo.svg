@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Ata Dil - Foks Logosu">
+	<defs>
+		<clipPath id="ata-head-clip">
+			<path d="M 25 178
+               C 27 148, 34 106, 46 72
+               C 54 48, 70 31, 96 30
+               C 122 29, 138 38, 147 54
+               C 151 62, 153 71, 159 76
+               C 181 80, 208 79, 226 78
+               C 233 78, 237 84, 237 92
+               C 237 101, 232 112, 222 118
+               C 206 124, 184 125, 162 124
+               C 146 125, 138 133, 136 147
+               C 134 160, 136 171, 139 179
+               Q 83 197 25 178 Z" />
+		</clipPath>
+		<linearGradient id="ata-coat-base" x1="15%" y1="85%" x2="85%" y2="15%">
+			<stop offset="0%" stop-color="#7D2E15" />
+			<stop offset="100%" stop-color="#A84420" />
+		</linearGradient>
+		<linearGradient id="ata-face-warm" x1="75%" y1="10%" x2="20%" y2="85%">
+			<stop offset="0%" stop-color="#D67537" />
+			<stop offset="60%" stop-color="#BF5A29" />
+			<stop offset="100%" stop-color="#A64320" />
+		</linearGradient>
+		<linearGradient id="ata-ear-grad" x1="25%" y1="10%" x2="75%" y2="95%">
+			<stop offset="0%" stop-color="#7A2B14" />
+			<stop offset="100%" stop-color="#541A0B" />
+		</linearGradient>
+		<linearGradient id="ata-turkuaz" x1="10%" y1="85%" x2="95%" y2="15%">
+			<stop offset="0%" stop-color="#0A6361" />
+			<stop offset="55%" stop-color="#0F827F" />
+			<stop offset="100%" stop-color="#19B5AE" />
+		</linearGradient>
+		<linearGradient id="ata-medal-red" x1="20%" y1="15%" x2="80%" y2="85%">
+			<stop offset="0%" stop-color="#DE3B2B" />
+			<stop offset="100%" stop-color="#B0261A" />
+		</linearGradient>
+	</defs>
+	<g clip-path="url(#ata-head-clip)">
+		<rect x="0" y="0" width="256" height="256" fill="url(#ata-coat-base)" />
+		<path d="M 58 18
+             L 246 18
+             L 246 105
+             C 218 112, 184 113, 152 106
+             C 132 101, 118 90, 108 70
+             C 98 52, 82 36, 58 18 Z"
+          fill="url(#ata-face-warm)" />
+		<path d="M 222 115
+             C 202 121, 178 121, 154 119
+             C 142 119, 135 126, 133 138
+             Q 135 144 139 144
+             C 143 132, 151 126, 166 125
+             L 228 123 Z"
+          fill="#682210" opacity="0.34" />
+	</g>
+	<path d="M 88 56 C 102 54, 114 60, 119 74 C 122 92, 120 112, 110 129 C 103 139, 92 141, 84 134 C 73 122, 70 98, 74 76 Z"
+        fill="#4E1A0C" opacity="0.26" />
+	<path d="M 84 52
+           C 98 50, 110 56, 116 70
+           C 120 88, 118 110, 107 127
+           C 100 137, 89 139, 81 132
+           C 70 120, 67 96, 72 74
+           C 75 60, 79 54, 84 52 Z"
+        fill="url(#ata-ear-grad)" />
+	<path d="M 88 54
+           C 99 54, 109 60, 113 72
+           C 116 88, 114 106, 105 121
+           C 102 108, 101 88, 97 72
+           C 94 61, 91 56, 88 54 Z"
+        fill="#B04E27" opacity="0.78" />
+	<path d="M 128 66 Q 138 61 148 65"
+        fill="none" stroke="#662210" stroke-width="3" stroke-linecap="round" />
+	<g transform="rotate(-10 138 73)">
+		<ellipse cx="138" cy="73" rx="8.6" ry="6.4" fill="#1E120D" />
+		<ellipse cx="137" cy="74.6" rx="5" ry="2.8" fill="#874121" opacity="0.68" />
+		<circle cx="140.5" cy="71" r="2.4" fill="#FFF7EB" />
+	</g>
+	<path d="M 217 79
+           C 225 75, 235 78, 237 86
+           C 237 94, 231 99, 223 98
+           C 217 97, 214 91, 215 85
+           C 215 82, 216 80, 217 79 Z"
+        fill="#291511" />
+	<path d="M 219 82 Q 227 79 233 84"
+        fill="none" stroke="#5E372D" stroke-width="2.2" stroke-linecap="round" />
+	<path d="M 224 109 C 209 114, 191 114, 177 110"
+        fill="none" stroke="#5C2211" stroke-width="3.2" stroke-linecap="round" />
+	<path d="M 24 185
+           Q 83 204 140 186
+           C 144 200, 146 213, 144 222
+           C 114 234, 66 230, 34 211
+           C 28 201, 25 192, 24 185 Z"
+        fill="url(#ata-turkuaz)" />
+	<path d="M 88 197 Q 115 196 140 186 C 144 200, 146 213, 144 222 C 128 228, 111 230, 96 229 C 93 217, 90 206, 88 197 Z"
+        fill="#28CCC5" opacity="0.25" />
+	<path d="M 26 186 Q 83 205 139 187"
+        fill="none" stroke="#45E2DA" stroke-width="1.8" stroke-linecap="round" opacity="0.45" />
+	<g>
+	<circle cx="116" cy="210.5" r="12.5" fill="#063B3A" opacity="0.45" />
+	<circle cx="116" cy="209" r="12" fill="url(#ata-medal-red)" stroke="#F5EDE0" stroke-width="1" stroke-opacity="0.82" />
+	<path d="M 120.04 204.92
+             A 6.8 6.8 0 1 0 120.04 213.08
+             A 5.4 5.4 0 1 1 120.04 204.92 Z"
+          fill="#FAF6EE" />
+	<polygon points="118.95,209.00 120.89,208.34 120.92,206.29 122.15,207.93 124.11,207.32 122.92,209.00 124.11,210.68 122.15,210.07 120.92,211.71 120.89,209.66"
+             fill="#FAF6EE" />
+</g>
+</svg>
