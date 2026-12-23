@@ -63,3 +63,15 @@ export { manifestYazısınıÜret } from "./proje/manifest-yazıcı.ts";
 export type { ManifestYazmaAlanları } from "./proje/manifest-yazıcı.ts";
 export { projeyiBaşlat, dizinAdındanProjeAdıTüret } from "./proje/başlat.ts";
 export type { ProjeBaşlatmaSonucu, ProjeBaşlatmaDönüşü } from "./proje/başlat.ts";
+export type { GitHatası } from "./proje/git-tanı.ts";
+export { gitYetenekleriniDoğrula } from "./proje/git-sürüm.ts";
+export type { GitYetenekleri } from "./proje/git-sürüm.ts";
+export { gitKaynağınıÇöz } from "./proje/git-kaynak.ts";
+export type { GitKaynağı, GitKaynakBağlamı } from "./proje/git-kaynak.ts";
+export { bağımlılığıGetir } from "./proje/git-getirici.ts";
+export type {
+  BağımlılıkGetirmeBağlamı,
+  GitGetirmeDönüşü,
+  GitGetirmeSonucu,
+  GitNesneFormatı,
+} from "./proje/git-getirici.ts";

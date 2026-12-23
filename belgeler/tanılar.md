@@ -1,6 +1,6 @@
 # Tanı kodları
 
-Tanılar kaynak yolu, konum, kod ve Türkçe açıklama taşır. `ATA1xxx` sözcük çözümleme, `ATA2xxx` ayrıştırma, `ATA3xxx` isim/tip adı çözümleme, `ATA4xxx` tip/anlamsal denetim, `ATA5xxx` çalışma zamanı ailesidir. `ATA6xxx` modül kullanımı ailesidir; bildirim konumu, yerel yollar, yükleme, döngüler, dışarı açık adlara erişim ve kullanım bağlamaları doğrulanır. `ATA7xxx` `ata.proje` (proje dosyası), `ata.kilit` (kilit dosyası), proje kökü çözümlemesi ve `ata başlat` ailesidir. `ata.proje`/`ata.kilit` mevcut `.ata` sözcük/ayrıştırıcısından tamamen bağımsız, küçük ve strict ayrı bir DSL ile ayrıştırılır; bu ikisi henüz CLI/modül/çalışma zamanına bağlanmaz. Proje kökü çözümlemesi (`ATA7008`/`ATA7009`) ve `ata başlat` (`ATA7003`/`ATA7010`/`ATA7011`) ise doğrudan CLI'ya bağlıdır ve bir kaynak konumu DEĞİL bir dosya sistemi yolu taşır; bu ikisi `${kod} (hata): ${mesaj}` biçiminde, konum bloğu olmadan basılır. `denetle` erişilen modülleri bağımlılıklar önce olacak şekilde analiz eder; ad alanı/seçici değer ve tip bağlamalarında nominal kimliği korur. `çalıştır` bütün bağımlılıklar statik olarak başarılıysa modülleri bağımlılıklar önce olacak şekilde bir kez yürütür. CLI kullanım, dosya uzantısı ve giriş dosyasının/UTF-8'in okuma hataları da kod taşımayan Türkçe mesajlardır. Başarı çıkışı 0, Ata/CLI hatası 1'dir.
+Tanılar kaynak yolu, konum, kod ve Türkçe açıklama taşır. `ATA1xxx` sözcük çözümleme, `ATA2xxx` ayrıştırma, `ATA3xxx` isim/tip adı çözümleme, `ATA4xxx` tip/anlamsal denetim, `ATA5xxx` çalışma zamanı ailesidir. `ATA6xxx` modül kullanımı ailesidir; bildirim konumu, yerel yollar, yükleme, döngüler, dışarı açık adlara erişim ve kullanım bağlamaları doğrulanır. `ATA7xxx` `ata.proje` (proje dosyası), `ata.kilit` (kilit dosyası), proje kökü çözümlemesi, `ata başlat` ve Git bağımlılık getirme altyapısı ailesidir. `ata.proje`/`ata.kilit` mevcut `.ata` sözcük/ayrıştırıcısından tamamen bağımsız, küçük ve strict ayrı bir DSL ile ayrıştırılır; bu ikisi henüz CLI/modül/çalışma zamanına bağlanmaz. Proje kökü çözümlemesi (`ATA7008`/`ATA7009`), `ata başlat` (`ATA7003`/`ATA7010`/`ATA7011`) ve Git fetcher (`ATA7012`–`ATA7022`) ise bir kaynak konumu DEĞİL bir dosya sistemi yolu/Git işlemi taşır; bu üçü `${kod} (hata): ${mesaj}` biçiminde, konum bloğu olmadan basılır. Git fetcher henüz hiçbir CLI komutuna (`ata getir` dahil) veya lockfile/resolver'a bağlı değildir; yalnızca iç bir API'dir. `denetle` erişilen modülleri bağımlılıklar önce olacak şekilde analiz eder; ad alanı/seçici değer ve tip bağlamalarında nominal kimliği korur. `çalıştır` bütün bağımlılıklar statik olarak başarılıysa modülleri bağımlılıklar önce olacak şekilde bir kez yürütür. CLI kullanım, dosya uzantısı ve giriş dosyasının/UTF-8'in okuma hataları da kod taşımayan Türkçe mesajlardır. Başarı çıkışı 0, Ata/CLI hatası 1'dir.
 
 Tablo kaynakta kullanılan bütün kodları kapsar. Bir kod aynı denetim kuralının farklı bağlamlarında kullanılabilir. Çalışma zamanı ortam/durum tanıları savunma denetimlerini de kapsar; normal statik denetimden geçmiş kaynakta her birinin oluşması beklenmez.
 
@@ -80,6 +80,17 @@ Tablo kaynakta kullanılan bütün kodları kapsar. Bir kod aynı denetim kural�
 | ATA7009 | Proje manifesti okunamadı (dosya sistemi)                     | Proje kökü |
 | ATA7010 | `ata başlat` hedefi kullanılamaz (çakışma/sembolik bağlantı)  | Başlatma   |
 | ATA7011 | Proje oluşturma veya geri alma sırasında dosya sistemi hatası | Başlatma   |
+| ATA7012 | Git executable bulunamadı veya sürümü sorgulanamadı           | Git        |
+| ATA7013 | Git sürümü veya gerekli bir Git yeteneği desteklenmiyor       | Git        |
+| ATA7014 | Desteklenmeyen Git kaynak adresi/protokolü                    | Git        |
+| ATA7015 | Geçersiz veya bulunamayan etiket/dal/commit selector          | Git        |
+| ATA7016 | Kaynak repository bulunamadı veya erişilemiyor                | Git        |
+| ATA7017 | Git clone/fetch işlemi başarısız                              | Git        |
+| ATA7018 | Zaman aşımı veya çıktı boyutu sınırı aşıldı                   | Git        |
+| ATA7019 | İstenen commit repository'de bulunamadı veya commit değil     | Git        |
+| ATA7020 | Checkout başarısız veya HEAD doğrulaması tutmadı              | Git        |
+| ATA7021 | Git object formatı desteklenmiyor/tanınmıyor                  | Git        |
+| ATA7022 | Güvenli staging hazırlığı veya temizleme başarısız            | Git        |
 
 `denetle` yorumlayıcıyı çalıştırmaz. Örneğin `1 / 0 yazdır` denetimden geçer; `çalıştır` ATA5001 üretir. Çalışma zamanı hatası öncesindeki program çıktıları korunur.
 
@@ -118,3 +129,19 @@ Modülün ayrıştırma, isim/tip ve çalışma zamanı tanıları kendi kaynak 
 - `ATA7003` (`ata başlat` bağlamında): Dizin adından geçerli bir proje adı türetilemedi (örn. kırpıldıktan ve küçük harf/128 kod noktası kurtarması denendikten sonra ad hâlâ boş). Dizini geçerli bir adla yeniden adlandırın.
 - `ATA7010`: `ata başlat` hedefi kullanılamaz: `ata.proje` zaten var, `kaynak` normal bir dizin değil (dosya/sembolik bağlantı/junction), `kaynak/ana.ata` zaten var veya `.gitignore` normal bir dosya değil (sembolik bağlantı). Mesaj hangi hedefin sorunlu olduğunu adıyla belirtir; yeni bir proje için boş bir dizin kullanın veya çakışan dosyayı/bağlantıyı kaldırın.
 - `ATA7011`: Proje oluşturma sırasında beklenmeyen bir dosya sistemi hatası oluştu (izin reddi, disk hatası, eşzamanlı bir işlemin hedefi değiştirmesi) veya bu hatadan sonraki geri alma tamamlanamadı (ör. `.gitignore` geri alınırken dosyanın başka bir işlemce değiştirildiği görüldü). Bu işlemin oluşturduğu dosyalar mümkün olduğunca geri alınır; mesaj geri alınamayan kısmı adıyla belirtir.
+
+## Git bağımlılık getirme tanılarını giderme
+
+Git fetcher, `ata.proje`'deki bir `bağımlılık` bloğunu (`git` adresi + tam olarak bir `etiket`/`dal`/`commit` selector'ı) seçilen tam commit'e, izole bir geçici dizine detached checkout ile getirir. Yalnızca sistem Git'ini (`Bun.spawn`, argv ile, shell YOK) kullanır; henüz hiçbir CLI komutuna veya lockfile/resolver'a bağlı değildir. Bu aile `ATA7008`/`ATA7010`/`ATA7011` gibi konum bloğu olmadan `${kod} (hata): ${mesaj}` biçiminde basılır; mesajlar credential/token içermez.
+
+- `ATA7012`: Sistem `git` executable'ı PATH üzerinde bulunamadı veya `git --version` çalıştırılamadı/beklenmeyen çıktı verdi. Git'i kurun ve PATH'e ekleyin. Git bağımlılığı KULLANMAYAN programlar bu kontrolden hiç geçmez.
+- `ATA7013`: Kurulu Git sürümü çok eski (bu altyapı `GIT_CONFIG_GLOBAL`/`GIT_CONFIG_SYSTEM` ortam değişkenlerini — checkout sırasında kullanıcının global/system filtre ayarlarını güvenle devre dışı bırakmak için — kullanır; bunlar Git 2.32.0'da eklendi) veya sürüm metni ayrıştırılamadı. Git'i güncelleyin.
+- `ATA7014`: `git` adresi `https://`/`ssh://`/`kullanıcı@host:yol` değil (ör. `http://`, `git://`, `file://`, `ext::` veya bilinmeyen bir remote helper), adres credential/token/parola içeriyor, kontrol karakteri/NUL içeriyor, `-` ile başlıyor (seçenek enjeksiyonu riski) veya bu bağlamda izinli olmayan/mutlak/backslash'lı bir yerel yol. Yalnızca manifestin bulunduğu dizine göreli, `/` ayırıcılı bir yerel yol ya da `https://`/`ssh://`/scp-benzeri bir uzak adres kullanın.
+- `ATA7015`: Selector biçimi geçersiz (commit için tam olmayan uzunluk/hex-olmayan karakter/revizyon ifadesi gibi `HEAD~1`, `main^`; dal/etiket için geçersiz `check-ref-format`) veya verilen dal/etiket kaynak repository'de bulunamadı. Tam SHA-1 (40) veya SHA-256 (64) hex commit ID'si ya da var olan bir dal/etiket adı kullanın; kısaltma/ifade kabul edilmez.
+- `ATA7016`: Kaynak repository'ye ulaşılamadı (ağ/auth hatası, yanlış adres) veya belirtilen yerel yol gerçek bir Git repository'sinin KÖKÜ değil (yok, sembolik bağlantı, repository içindeki bir alt dizin ya da bare/normal ayrımına uymuyor). Adresi/izinleri ve yerel yolun gerçekten repository kökü olduğunu doğrulayın.
+- `ATA7017`: Git clone işlemi sıfırdan farklı çıkış kodu ile başarısız oldu (yukarıdakilerin dışında bir Git hatası). Git'in güvenli (credential/ANSI/kontrol karakteri temizlenmiş) stderr özetine bakın.
+- `ATA7018`: Bir Git işlemi (ls-remote/clone/fetch) yapılandırılan zaman aşımını aştı veya çıktı boyutu sınırını geçti; süreç güvenle sonlandırıldı. Ağ/host erişilebilirliğini kontrol edin.
+- `ATA7019`: Çözülen tam commit, clone sonrası yerelde yoktu ve exact object ID ile açık fetch de başarısız oldu (sunucu keyfi SHA fetch'ine izin vermiyor olabilir) YA DA object bulundu ama tipi `commit` değil (ör. peel edilmemiş bir tag object'e doğrudan işaret ediliyor). Asla başka bir commit'e düşülmez.
+- `ATA7020`: Detached checkout sıfırdan farklı çıkış kodu ile başarısız oldu veya checkout sonrası `HEAD` beklenen commit ile eşleşmedi.
+- `ATA7021`: Repository'nin `extensions.objectFormat` değeri `sha1`/`sha256` dışında bilinmeyen bir değer; bilinmeyen format asla sessizce `sha1` sayılmaz.
+- `ATA7022`: Güvenli geçici staging dizini (template/hooks/repo) oluşturulamadı veya `wx` ile boş config dosyası yazılamadı (disk/izin hatası). Yalnızca bu işlemin kendi oluşturduğu yollar temizlenir; başka bir işlemin dosyaları asla silinmez.

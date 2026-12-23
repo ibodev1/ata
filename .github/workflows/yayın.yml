@@ -40,6 +40,10 @@ jobs:
         with:
           bun-version: "1.5.0"
       - run: bun ci
+      - name: Native testleri çalıştır (yeni Git fetcher dahil, bu platformda)
+        run: |
+          bun test
+          bun test --aot
       - name: AOT release derlemesi (native Windows x64)
         run: bun run release:build
       - run: bun run betikler/ikili-denetim.ts --release
@@ -60,6 +64,10 @@ jobs:
         with:
           bun-version: "1.5.0"
       - run: bun ci
+      - name: Native testleri çalıştır (yeni Git fetcher dahil, bu platformda)
+        run: |
+          bun test
+          bun test --aot
       - name: AOT release derlemesi (native Linux x64)
         run: bun run release:build
       - run: bun run betikler/ikili-denetim.ts --release
@@ -80,6 +88,10 @@ jobs:
         with:
           bun-version: "1.5.0"
       - run: bun ci
+      - name: Native testleri çalıştır (yeni Git fetcher dahil, bu platformda)
+        run: |
+          bun test
+          bun test --aot
       - name: AOT release derlemesi (native macOS Intel x64)
         run: bun run release:build
       - run: bun run betikler/ikili-denetim.ts --release
@@ -100,6 +112,10 @@ jobs:
         with:
           bun-version: "1.5.0"
       - run: bun ci
+      - name: Native testleri çalıştır (yeni Git fetcher dahil, bu platformda)
+        run: |
+          bun test
+          bun test --aot
       - name: AOT release derlemesi (native Apple Silicon arm64)
         run: bun run release:build
       - run: bun run betikler/ikili-denetim.ts --release
